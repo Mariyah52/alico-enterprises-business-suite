@@ -124,14 +124,16 @@ check('Convert quotation to next document keeps the customer', cvtVal === TRICKY
 await page.evaluate(() => { try { window.closeAllMods && window.closeAllMods(); } catch {} document.querySelectorAll('.modal-bg').forEach(e => e.remove()); });
 await go('quotations');
 const qBtns = await page.locator('button:has-text("→")').allTextContents();
-check('Quotation has convert buttons for Challan, Sales Tax Invoice and Commercial Bill', ['Challan','Sales Tax Invoice','Commercial Bill'].every(n => qBtns.some(b => b.includes(n))), qBtns.slice(0,3).join(' | '));
-await page.locator('button:has-text("→ Sales Tax Invoice")').first().click(); await page.waitForTimeout(600);
+check('Quotation has compact convert buttons: Challan, Sales Tax, Comm. Bill', ['Challan','Sales Tax','Comm. Bill'].every(n => qBtns.some(b => b.includes(n))), qBtns.slice(0,3).join(' | '));
+await page.locator('button:has-text("→ Sales Tax")').first().click(); await page.waitForTimeout(600);
 const stiTitle = await text(page);
 check('Quotation to Sales Tax Invoice opens a Sales Tax form with the customer', /Sales Tax/i.test(stiTitle) && (await page.inputValue('#fCustName').catch(() => '')) === TRICKY);
 await page.evaluate(() => { document.querySelectorAll('.modal-bg').forEach(e => e.remove()); });
 await go('challans');
 const cBtns = await page.locator('button:has-text("→")').allTextContents();
-check('Challan has convert buttons for Invoice, Sales Tax Invoice and Commercial Bill', cBtns.length === 0 || ['Invoice','Sales Tax Invoice','Commercial Bill'].every(n => cBtns.some(b => b.includes(n))), cBtns.slice(0,3).join(' | ') || '(no challans listed)');
+check('Challan has Sales Tax and Comm. Bill buttons and no Invoice button', cBtns.length > 0 && cBtns.some(b => b.includes('Sales Tax')) && cBtns.some(b => b.includes('Comm. Bill')) && !cBtns.some(b => /→\s*Invoice/.test(b)), cBtns.join(' | ') || '(no challans listed)');
+const btnSize = await page.evaluate(() => { const b = document.querySelector('table tbody tr button.bc'); const r = b.getBoundingClientRect(); return { h: Math.round(r.height), fs: parseFloat(getComputedStyle(b).fontSize) }; });
+check('Convert buttons are compact (small text, low height)', btnSize.fs <= 11 && btnSize.h <= 26, JSON.stringify(btnSize));
 
 
 // ── 8. Payment, expense, bank account ──────────────────────────────────────
