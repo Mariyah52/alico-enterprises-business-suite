@@ -101,6 +101,11 @@ body{ font-family:var(--font); background:var(--bg); color:var(--text); min-heig
 .bg{ background:var(--light); color:var(--muted); padding:8px 14px; font-size:12px; }
 .bd{ background:#F8D7DA; color:#721C24; padding:8px 12px; font-size:12px; }
 .bs{ padding:6px 11px!important; font-size:11px!important; border-radius:7px; }
+/* Compact, quiet row actions (document lists) */
+.bx{ padding:4px 8px!important; font-size:10.5px!important; font-weight:600; letter-spacing:0; gap:3px; border-radius:6px; line-height:1.2; }
+.bc{ background:#EEF1F8; color:var(--navy); border:1px solid #D5DCE8; }
+.bc:hover{ background:#E1E7F3; }
+.arow{ display:flex; gap:4px; flex-wrap:wrap; align-items:center; }
 .bl{ padding:12px 22px!important; font-size:14px!important; }
 
 .fld{ margin-bottom:12px; }
@@ -1188,7 +1193,7 @@ function docList(type){
   const key={Quotation:'quotations',Challan:'challans',Invoice:'invoices',SalesTaxInvoice:'salestaxinvoices',CommercialBill:'commercialbills',Purchase:'purchases'}[type];
   const title={Quotation:'Quotations',Challan:'Delivery Challans',Invoice:'Invoices',SalesTaxInvoice:'Sales Tax Invoices',CommercialBill:'Commercial Bills',Purchase:'Purchases'}[type];
   const icon={Quotation:'📋',Challan:'🚚',Invoice:'🧾',SalesTaxInvoice:'🧾',CommercialBill:'📄',Purchase:'🛒'}[type];
-  const cvt={Quotation:['Challan','SalesTaxInvoice','CommercialBill'],Challan:['Invoice','SalesTaxInvoice','CommercialBill'],Invoice:['SalesTaxInvoice','CommercialBill'],SalesTaxInvoice:null,CommercialBill:null,Purchase:null}[type];
+  const cvt={Quotation:['Challan','SalesTaxInvoice','CommercialBill'],Challan:['SalesTaxInvoice','CommercialBill'],Invoice:['SalesTaxInvoice','CommercialBill'],SalesTaxInvoice:null,CommercialBill:null,Purchase:null}[type];
   const docs=db[key]||[];
   return`
   <div class="page">
@@ -1207,12 +1212,12 @@ function docList(type){
         <td>${fmtD(d.date)}</td>
         <td style="font-weight:700;">${fmt(d.total||0)}</td>
         <td><span class="bdg bg-${bColor(d.status)}">${esc(d.status)}</span></td>
-        <td><div style="display:flex;gap:5px;flex-wrap:wrap;">
-          <button class="btn bo bs" onclick='${type==="Purchase"?"openPO":"openDocForm"}(${type==="Purchase"?"":'"'+type+'",'} ${JSON.stringify(d).replace(/&/g,'&amp;').replace(/'/g,"&#39;")})'>✏️ Edit</button>
-          <button class="btn bo bs" onclick='printDoc(${JSON.stringify(d).replace(/&/g,'&amp;').replace(/'/g,"&#39;")},"${type==='Challan'?'Delivery Challan':type==='Purchase'?'Purchase Order':type}")'>🖨️</button>
-          <button class="btn bg bs" onclick='shareOnWhatsApp(${JSON.stringify(d).replace(/&/g,'&amp;').replace(/'/g,"&#39;")},"${type==='Challan'?'Delivery Challan':type==='Purchase'?'Purchase Order':type}")'>💬</button>
-          ${cvt?cvt.map(c=>`<button class="btn bp bs" onclick='convertDoc(${JSON.stringify(d).replace(/&/g,'&amp;').replace(/'/g,"&#39;")},"${c}")'>→ ${c==='SalesTaxInvoice'?'Sales Tax Invoice':c==='CommercialBill'?'Commercial Bill':c}</button>`).join(''):''}
-          <button class="btn bd bs" onclick="if(confirm('Delete?')){if(!isAdmin()){toast('⛔ Viewer access only');return;}window.FDEL('${key}','${d.id}');addAudit('DELETE','${key}','${d.number||d.id}','');renderApp();}">🗑️</button>
+        <td><div class="arow">
+          <button class="btn bo bs bx" onclick='${type==="Purchase"?"openPO":"openDocForm"}(${type==="Purchase"?"":'"'+type+'",'} ${JSON.stringify(d).replace(/&/g,'&amp;').replace(/'/g,"&#39;")})'>✏️ Edit</button>
+          <button class="btn bo bs bx" title="Print" onclick='printDoc(${JSON.stringify(d).replace(/&/g,'&amp;').replace(/'/g,"&#39;")},"${type==='Challan'?'Delivery Challan':type==='Purchase'?'Purchase Order':type}")'>🖨️</button>
+          <button class="btn bg bs bx" title="Share on WhatsApp" onclick='shareOnWhatsApp(${JSON.stringify(d).replace(/&/g,'&amp;').replace(/'/g,"&#39;")},"${type==='Challan'?'Delivery Challan':type==='Purchase'?'Purchase Order':type}")'>💬</button>
+          ${cvt?cvt.map(c=>`<button class="btn bs bx bc" title="Create ${c==='SalesTaxInvoice'?'Sales Tax Invoice':c==='CommercialBill'?'Commercial Bill':c}" onclick='convertDoc(${JSON.stringify(d).replace(/&/g,'&amp;').replace(/'/g,"&#39;")},"${c}")'>→ ${c==='SalesTaxInvoice'?'Sales Tax':c==='CommercialBill'?'Comm. Bill':c}</button>`).join(''):''}
+          <button class="btn bd bs bx" title="Delete" onclick="if(confirm('Delete?')){if(!isAdmin()){toast('⛔ Viewer access only');return;}window.FDEL('${key}','${d.id}');addAudit('DELETE','${key}','${d.number||d.id}','');renderApp();}">🗑️</button>
         </div></td>
       </tr>`).join('')}
       </tbody>
